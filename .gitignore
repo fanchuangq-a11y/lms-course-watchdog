@@ -1,0 +1,6 @@
+.env.local
+monitor-lms.log
+monitor-lms.err.log
+monitor-state.json
+__pycache__/
+
