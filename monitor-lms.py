@@ -136,8 +136,9 @@ def check_once():
     course = parse_status(dashboard_raw)
     remote = parse_remote_state(status_raw)
     logs = parse_logs(logs_raw)
+    course_complete = course["xingshiTotal"] > 0 and course["xingshiDone"] >= course["xingshiTotal"]
 
-    if not remote["botRunning"]:
+    if not remote["botRunning"] and not course_complete:
         issues.append("bot_not_running")
         run_remote("start", timeout=90)
         actions.append("started_lms_bot")
@@ -158,11 +159,11 @@ def check_once():
     except Exception:
         stale_for = 0
 
-    if remote["botRunning"] and not logs["activeLogSignals"]:
+    if remote["botRunning"] and not course_complete and not logs["activeLogSignals"]:
         issues.append("no_recent_activity_signal")
     if logs["fatalLogSignals"]:
         issues.append("fatal_log_signal")
-    if remote["botRunning"] and stale_for > STALE_SECONDS and course["xingshiDone"] < course["xingshiTotal"]:
+    if remote["botRunning"] and not course_complete and stale_for > STALE_SECONDS:
         issues.append("progress_stale")
 
     health = "ok" if not issues else "needs_attention"
